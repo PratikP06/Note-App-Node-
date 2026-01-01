@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Notes App</title>
+
+        <style>
+   
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+       
+            body {
+                min-height: 100vh;
+                font-family: Arial, sans-serif;
+                background: #0f172a;
+                color: #e5e7eb;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 40px 20px;
+            }
+
+        
+            .header {
+                font-size: 2.2rem;
+                letter-spacing: 3px;
+                margin-bottom: 25px;
+            }
+
+            .add-note {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+                margin-bottom: 40px;
+            }
+
+            .add-note h3 {
+                font-weight: 500;
+            }
+
+            .inp {
+                width: 420px;
+                min-height: 90px;
+                padding: 10px;
+                border-radius: 8px;
+                border: none;
+                resize: none;
+                outline: none;
+                font-size: 1rem;
+            }
+
+            .btn {
+                height: 40px;
+                width: 110px;
+                border: none;
+                border-radius: 8px;
+                background-color: aquamarine;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            .container {
+                width: 100%;
+                max-width: 1100px;
+            }
+
+            .notes-list {
+                list-style: none;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                gap: 20px;
+                padding: 0;
+            }
+
+            
+            .note {
+                background-color: #e5e7eb;
+                color: #020617;
+                padding: 15px;
+                border-radius: 12px;
+                min-height: 120px;
+                line-height: 1.5;
+            }
+        </style>
+    </head>
+
+    <body>
+        <h1 class="header">NOTES</h1>
+
+        <section class="add-note">
+            <h3>Add Note</h3>
+            <textarea
+                class="inp"
+                placeholder="Write your note here"
+            ></textarea>
+            <button class="btn">Add Note</button>
+        </section>
+
+        <section class="container">
+            <ul class="notes-list">
+                
+            </ul>
+        </section>
+
+        <script>
+            const API = "http://localhost:3000";
+
+            const textarea = document.querySelector(".inp");
+            const noteslist = document.querySelector(".notes-list");
+            const addbtn = document.querySelector(".btn");
+
+            const fetchnotes = async () => {
+                const res = await fetch(`${API}/notes`);
+                const notes = await res.json();
+
+                noteslist.innerHTML = "";
+
+                notes.forEach((note) => {
+                    const li = document.createElement("li");
+                    li.className = "note";
+                    li.innerHTML = `
+                    <li>${note.text}</li>
+                    <button class = "btn" onClick = "deleteNote(${note.id})">Delete</button>
+                  `;
+                  noteslist.appendChild(li);
+                });
+
+                
+            };
+
+            addbtn.addEventListener("click", async () => {
+                const text = textarea.value.trim();
+                textarea.value = "";
+                await fetch(`${API}/notes`, {
+                    method: "post",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body : JSON.stringify({text})
+                });
+                fetchnotes();
+            });
+
+            const deleteNote = async (id) => {
+              await fetch(`${API}/notes/${id}` , {
+                method : "DELETE"
+              });
+              fetchnotes();
+            }
+
+            fetchnotes();
+        </script>
+    </body>
+</html>
