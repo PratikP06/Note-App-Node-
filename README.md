@@ -40,6 +40,3 @@ This project demonstrates how a frontend communicates with a backend using **RES
 
 
 
-
-
-## 📁 Project Structure
